@@ -1,0 +1,71 @@
+--[[
+	ZEN Skybox
+	Winter-night skybox with the ZEN logo.
+
+	Setup:
+	  1. Upload the 6 images in /assets to Roblox (Asset Manager or Creator Hub).
+	  2. Paste each image's asset ID into the IDS table below.
+	  3. Put this script in ServerScriptService.
+]]
+
+local Lighting = game:GetService("Lighting")
+
+-- Replace the zeros with your uploaded image IDs
+local IDS = {
+	Ft = 0, -- SkyboxFt.png (ZEN logo)
+	Bk = 0, -- SkyboxBk.png (moon)
+	Lf = 0, -- SkyboxLf.png
+	Rt = 0, -- SkyboxRt.png
+	Up = 0, -- SkyboxUp.png
+	Dn = 0, -- SkyboxDn.png
+}
+
+-- Set to true if the logo shows behind players instead of in front
+local SWAP_FRONT_BACK = false
+
+local function asset(id)
+	return "rbxassetid://" .. tostring(id)
+end
+
+local function applySkybox()
+	for face, id in pairs(IDS) do
+		if id == 0 then
+			warn("[ZEN Skybox] Missing asset ID for Skybox" .. face .. " - fill in the IDS table.")
+			return
+		end
+	end
+
+	-- Remove any existing skies so they don't conflict
+	for _, child in ipairs(Lighting:GetChildren()) do
+		if child:IsA("Sky") then
+			child:Destroy()
+		end
+	end
+
+	local front, back = IDS.Ft, IDS.Bk
+	if SWAP_FRONT_BACK then
+		front, back = back, front
+	end
+
+	local sky = Instance.new("Sky")
+	sky.Name = "ZenSkybox"
+	sky.SkyboxFt = asset(front)
+	sky.SkyboxBk = asset(back)
+	sky.SkyboxLf = asset(IDS.Lf)
+	sky.SkyboxRt = asset(IDS.Rt)
+	sky.SkyboxUp = asset(IDS.Up)
+	sky.SkyboxDn = asset(IDS.Dn)
+	sky.CelestialBodiesShown = false -- hide Roblox's sun/moon so they don't cover the logo
+	sky.StarCount = 0 -- the stars are already painted into the skybox
+	sky.Parent = Lighting
+
+	-- Night lighting to match the sky
+	Lighting.ClockTime = 0
+	Lighting.Ambient = Color3.fromRGB(90, 80, 120)
+	Lighting.OutdoorAmbient = Color3.fromRGB(120, 105, 150)
+	Lighting.Brightness = 2
+
+	print("[ZEN Skybox] Loaded.")
+end
+
+applySkybox()
